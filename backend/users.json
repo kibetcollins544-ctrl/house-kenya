@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1784105687588,
+    "fullName": "Test User",
+    "email": "test@example.com",
+    "phone": "0712345678",
+    "role": "tenant",
+    "password": "$2a$10$om41gTfu56t1yGuXzsVaLeqaVLzLzGi9hVc6R2P/hisWfMRZu5Icm"
+  },
+  {
+    "id": 1784106328087,
+    "fullName": "collins kibet",
+    "email": "kibetcollins544@gmail.com",
+    "phone": "0710238445",
+    "role": "admin",
+    "password": "$2a$10$YCdXbUrnECNpDrAVk81pxeyA3YRLtf3cNKVzC0M9l.UB966G5PL0C"
+  }
+]

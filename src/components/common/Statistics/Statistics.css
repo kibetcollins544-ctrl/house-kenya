@@ -1,0 +1,32 @@
+.statistics{
+    background:#16a34a;
+    color:white;
+    padding:70px 50px;
+
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+
+    gap:30px;
+
+    text-align:center;
+}
+
+.stat-card{
+
+    padding:20px;
+
+}
+
+.stat-card h2{
+
+    font-size:50px;
+
+    margin-bottom:15px;
+
+}
+
+.stat-card p{
+
+    font-size:20px;
+
+}

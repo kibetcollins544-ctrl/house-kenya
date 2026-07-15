@@ -1,0 +1,100 @@
+.admin-page {
+  min-height: 85vh;
+  padding: 2rem;
+  background: #f8fafc;
+}
+
+.admin-header {
+  max-width: 1000px;
+  margin: 0 auto 2rem;
+  background: #ffffff;
+  padding: 1.8rem 2rem;
+  border-radius: 18px;
+  box-shadow: 0 16px 35px rgba(15, 23, 42, 0.08);
+}
+
+.admin-header h1 {
+  margin-bottom: 0.5rem;
+  color: #164e63;
+}
+
+.admin-header p {
+  color: #475569;
+}
+
+.admin-status {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 16px 35px rgba(15, 23, 42, 0.08);
+  color: #334155;
+}
+
+.admin-status.error {
+  color: #b91c1c;
+}
+
+.admin-content {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.admin-summary {
+  display: grid;
+  gap: 1rem;
+}
+
+.summary-card {
+  background: #ffffff;
+  padding: 1.5rem;
+  border-radius: 18px;
+  box-shadow: 0 16px 35px rgba(15, 23, 42, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.summary-card h2 {
+  font-size: 2.5rem;
+  margin: 0;
+  color: #16a34a;
+}
+
+.summary-card p {
+  margin: 0;
+  color: #475569;
+}
+
+.admin-table {
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 16px 35px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.admin-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) minmax(220px, 1.8fr) minmax(140px, 1fr) minmax(180px, 1fr);
+  align-items: center;
+  padding: 1rem 1.5rem;
+  gap: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-head {
+  background: #eef2ff;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.admin-row span {
+  color: #334155;
+}
+
+.admin-row:last-child {
+  border-bottom: none;
+}
