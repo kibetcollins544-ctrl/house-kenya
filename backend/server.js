@@ -9,6 +9,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const usersFilePath = path.join(__dirname, 'users.json');
+const propertiesFilePath = path.join(__dirname, 'properties.json');
+const applicationsFilePath = path.join(__dirname, 'applications.json');
 
 const app = express();
 app.use(cors());
@@ -28,6 +30,32 @@ function readUsers() {
 
 function writeUsers(users) {
   fs.writeFileSync(usersFilePath, JSON.stringify(users, null, 2));
+}
+
+function readProperties() {
+  if (!fs.existsSync(propertiesFilePath)) {
+    return [];
+  }
+
+  const raw = fs.readFileSync(propertiesFilePath, 'utf8');
+  return JSON.parse(raw);
+}
+
+function writeProperties(properties) {
+  fs.writeFileSync(propertiesFilePath, JSON.stringify(properties, null, 2));
+}
+
+function readApplications() {
+  if (!fs.existsSync(applicationsFilePath)) {
+    return [];
+  }
+
+  const raw = fs.readFileSync(applicationsFilePath, 'utf8');
+  return JSON.parse(raw);
+}
+
+function writeApplications(applications) {
+  fs.writeFileSync(applicationsFilePath, JSON.stringify(applications, null, 2));
 }
 
 function authenticateToken(req, res, next) {
@@ -148,6 +176,109 @@ app.get('/api/auth/me', authenticateToken, (req, res) => {
       role: user.role,
     },
   });
+});
+
+app.get('/api/properties', (_req, res) => {
+  const properties = readProperties();
+  res.json({ properties });
+});
+
+app.get('/api/properties/:id', (req, res) => {
+  const properties = readProperties();
+  const property = properties.find((item) => item.id === Number(req.params.id));
+
+  if (!property) {
+    return res.status(404).json({ message: 'Property not found.' });
+  }
+
+  res.json({ property });
+});
+
+app.post('/api/properties', authenticateToken, requireAdmin, (req, res) => {
+  const { title, location, price, bedrooms, bathrooms, type, description, image } = req.body;
+
+  if (!title || !location || !price || !bedrooms || !bathrooms || !type || !description || !image) {
+    return res.status(400).json({ message: 'All property fields are required.' });
+  }
+
+  const properties = readProperties();
+  const newProperty = {
+    id: Date.now(),
+    title,
+    location,
+    price,
+    bedrooms: Number(bedrooms),
+    bathrooms: Number(bathrooms),
+    type,
+    description,
+    image,
+    ownerId: req.user.id,
+    createdAt: new Date().toISOString(),
+  };
+
+  properties.push(newProperty);
+  writeProperties(properties);
+
+  res.status(201).json({ property: newProperty });
+});
+
+app.post('/api/properties/:id/apply', authenticateToken, (req, res) => {
+  const { message } = req.body;
+  const propertyId = Number(req.params.id);
+  const users = readUsers();
+  const property = readProperties().find((item) => item.id === propertyId);
+
+  if (!property) {
+    return res.status(404).json({ message: 'Property not found.' });
+  }
+
+  const applicant = users.find((item) => item.id === req.user.id);
+  if (!applicant || applicant.role !== 'tenant') {
+    return res.status(403).json({ message: 'Only tenants may apply for a property.' });
+  }
+
+  const applications = readApplications();
+  const existing = applications.find((app) => app.propertyId === propertyId && app.userId === applicant.id);
+  if (existing) {
+    return res.status(409).json({ message: 'You have already applied for this property.' });
+  }
+
+  const newApplication = {
+    id: Date.now(),
+    propertyId,
+    userId: applicant.id,
+    applicantName: applicant.fullName,
+    applicantEmail: applicant.email,
+    message: message || '',
+    createdAt: new Date().toISOString(),
+  };
+
+  applications.push(newApplication);
+  writeApplications(applications);
+
+  res.status(201).json({ application: newApplication });
+});
+
+app.get('/api/properties/:id/applications', authenticateToken, (req, res) => {
+  const propertyId = Number(req.params.id);
+  const properties = readProperties();
+  const property = properties.find((item) => item.id === propertyId);
+
+  if (!property) {
+    return res.status(404).json({ message: 'Property not found.' });
+  }
+
+  if (property.ownerId !== req.user.id) {
+    return res.status(403).json({ message: 'Only the property owner can view applications.' });
+  }
+
+  const applications = readApplications().filter((app) => app.propertyId === property.id);
+  res.json({ applications });
+});
+
+app.get('/api/properties/my', authenticateToken, (req, res) => {
+  const properties = readProperties().filter((item) => item.ownerId === req.user.id);
+  res.json({ properties });
 });
 
 app.get('/api/admin/users', authenticateToken, requireAdmin, (req, res) => {
